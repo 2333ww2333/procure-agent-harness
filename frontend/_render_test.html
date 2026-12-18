@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Markdown 渲染验证（真实管线）</title>
+<style>
+body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f3f4f6; margin: 0; padding: 24px; }
+.wrap { max-width: 820px; margin: 0 auto; }
+.bubble { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px; margin-bottom: 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+.label { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
+@import "tailwindcss";
+
+
+
+
+
+
+
+
+
+/* Scrollbar */
+
+
+
+
+
+/* Markdown content */
+.markdown-body p {
+  margin: 0.5em 0;
+  line-height: 1.7;
+}
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 1.5em;
+  margin: 0.5em 0;
+}
+.markdown-body li {
+  margin: 0.25em 0;
+}
+.markdown-body code {
+  background: #f3f4f6;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.875em;
+  font-family: var(--font-mono), monospace;
+}
+.markdown-body pre {
+  background: #1f2937;
+  color: #e5e7eb;
+  padding: 1em;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 0.75em 0;
+}
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+.markdown-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.75em 0;
+  display: block;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+  white-space: normal;
+  min-width: 4em;
+}
+.markdown-body th {
+  background: #f9fafb;
+  font-weight: 600;
+}
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3 {
+  margin: 1em 0 0.5em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+/* Tailwind preflight 会把标题字号重置为继承，不补回来标题就和正文一样大 */
+.markdown-body h1 {
+  font-size: 1.25em;
+}
+.markdown-body h2 {
+  font-size: 1.15em;
+}
+.markdown-body h3,
+.markdown-body h4 {
+  font-size: 1.05em;
+}
+.markdown-body img {
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  margin: 0.5em 0;
+}
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1em 0;
+}
+.markdown-body a {
+  color: #2563eb;
+  text-decoration: underline;
+  word-break: break-all;
+}
+.markdown-body strong {
+  font-weight: 700;
+}
+.markdown-body blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 1em;
+  color: var(--muted);
+  margin: 0.75em 0;
+}
+
+/* Animations */
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+  40% {
+    transform: scale(1);
+  }
+}
+
+
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<h2 style="font-size:15px">Markdown 渲染验证 —— 前端同款管线（normalizeModelMarkdown + react-markdown + remark-gfm + 同款 CSS），内容为真实会话消息</h2>
+<div class="bubble"><div class="label">真实消息 1</div><div class="text-sm markdown-body"><p>我先在沙箱里写好并跑通验证，再把代码贴给你确认；<strong>不会</strong>写入你的 D:/Desktop/temp路径。沙箱里已创建 <code>count.py</code>并运行验证通过：输出 <code>0 ~100</code>，共 <strong>101行</strong>，退出码0。（<code>BrokenPipeError</code>只是 <code>head</code>提前关闭管道产生的，不影响程序本身。）</p>
+<h2>文件内容（<code>count.py</code>）</h2>
+<pre><code class="language-python&quot;&quot;&quot;从0输出到100。&quot;&quot;&quot;">
+def main():
+ for i in range(0,101):
+ print(i)
+
+
+if __name__ == &quot;__main__&quot;:
+ main()
+</code></pre>
+<h2>验证结果摘录</h2>
+<table><thead><tr><th>检查项</th><th>结果</th></tr></thead><tbody><tr><td>起始值</td><td><code>0</code></td></tr><tr><td>结束值</td><td><code>100</code></td></tr><tr><td>总行数</td><td>101</td></tr><tr><td>运行方式</td><td><code>python count.py</code></td></tr></tbody></table>
+<h2>下一步我没有把文件写入 <code>D:/Desktop/temp</code>，你可以直接把上面的代码复制保存为 <code>count.py</code>。</h2>
+<p>如果你希望我<strong>直接帮你写入</strong> <code>D:/Desktop/temp/count.py</code>，回复“写入”或“同意写入”即可——那时会弹出审批确认框，批准后文件才会落盘。</p></div></div>
+<div class="bubble"><div class="label">真实消息 2</div><div class="text-sm markdown-body"><p>已收到你的明确同意。现在我会把沙箱里的 <code>count.py</code>写入宿主机路径；写入时系统会弹出审批卡，你批准后文件才会真正保存到目标路径。</p></div></div>
+<div class="bubble"><div class="label">真实消息 3</div><div class="text-sm markdown-body"><p>写入成功 ✅</p>
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td>宿主机路径</td><td><code>D:\Desktop\temp\count.py</code></td></tr><tr><td>文件大小</td><td>128字节</td></tr><tr><td>文件内容</td><td>与上面展示的代码完全一致</td></tr><tr><td>沙箱源文件</td><td><code>/workspace/count.py</code></td></tr></tbody></table>
+<p>接下来，你可以在本地直接运行并验证：</p>
+<pre><code class="language-batpython"> D:\Desktop\temp\count.py
+</code></pre>
+<p>预期输出为101行，从 <code>0</code>到 <code>100</code>，每行一个数字。</p>
+<p><strong>下一步建议</strong></p>
+<ul>
+<li>如果你还需要批量导出其他脚本或报告到该目录，直接告诉我文件名和内容即可。</li>
+<li>如果需要修改输出格式，比如在一行内用空格分隔，或写入文件而不是打印，我可以在沙箱改好后，再走一次审批写入。</li>
+</ul></div></div>
+</div>
+</body>
+</html>

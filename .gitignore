@@ -1,0 +1,80 @@
+# ============================================================
+# 密钥与环境变量
+# ============================================================
+agent-service/.env
+agent-service/.env.*
+!agent-service/.env.example
+*.env.local
+.env
+
+# ============================================================
+# Python / agent-service
+# ============================================================
+**/.venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+uv.lock.bak
+
+# 运行产物
+agent-service/logs/
+agent-service/downloads/
+agent-service/.run/
+agent-service/sandbox_cache/
+agent-service/_web_log.txt
+*.log
+
+# RAG 本地数据
+agent-service/data/rag_cache/
+agent-service/data/rag_uploads/
+
+# ============================================================
+# Node / frontend
+# ============================================================
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/.turbo/
+frontend/next-env.d.ts
+*.tsbuildinfo
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ============================================================
+# IDE / 编辑器
+# ============================================================
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+
+# ============================================================
+# Docker 本地数据卷
+# ============================================================
+agent-service/mongo_data/
+agent-service/data/db/
+
+# ============================================================
+# 工作区数据
+# ============================================================
+.workbuddy/
+
+# ============================================================
+# 系统杂项
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/

@@ -1,0 +1,69 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: procure-mongo
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  mock_biz:
+    build: .
+    command: ["python", "-m", "deploy.mock_biz"]
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8081/health', timeout=3)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  mcp:
+    build: .
+    command: ["python", "-m", "src.mcp_server.server_main"]
+    environment:
+      BIZ_BASE_URL: http://mock_biz:8081
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mock_biz:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:9000/health', timeout=3)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB_NAME: procure_agent
+      BIZ_BASE_URL: http://mock_biz:8081
+      MCP_SERVER_URL: http://mcp:9000
+      SANDBOX_BACKEND: state
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mcp:
+        condition: service_healthy
+
+  frontend:
+    build: ../frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
