@@ -164,7 +164,7 @@ APPROVAL_FIELDS = (
     "edit_diff",
     "requested_at",
     "decided_at",
-    "erp_result",
+    "biz_result",
     "identity_note",
 )
 
@@ -216,13 +216,13 @@ def build_edit_diff(before: dict, after: dict) -> dict:
 def is_terminal(record: dict) -> bool:
     if record.get("decision") == "reject":
         return True
-    return record.get("erp_result") is not None
+    return record.get("biz_result") is not None
 
 
 class ApprovalStore(Protocol):
     def record(self, doc: dict) -> dict: ...
 
-    def attach_result(self, approval_id: str, erp_result: Any) -> dict | None: ...
+    def attach_result(self, approval_id: str, biz_result: Any) -> dict | None: ...
 
     def get(self, approval_id: str) -> dict | None: ...
 
@@ -241,10 +241,10 @@ class MemoryApprovalStore:
         self.records.append(stored)
         return dict(stored)
 
-    def attach_result(self, approval_id: str, erp_result: Any) -> dict | None:
+    def attach_result(self, approval_id: str, biz_result: Any) -> dict | None:
         for record in self.records:
-            if record.get("approval_id") == approval_id and record.get("erp_result") is None:
-                record["erp_result"] = erp_result
+            if record.get("approval_id") == approval_id and record.get("biz_result") is None:
+                record["biz_result"] = biz_result
                 return dict(record)
         return None
 
@@ -284,10 +284,10 @@ class MongoApprovalStore:
             raise
         return dict(doc)
 
-    def attach_result(self, approval_id: str, erp_result: Any) -> dict | None:
+    def attach_result(self, approval_id: str, biz_result: Any) -> dict | None:
         self._col.update_one(
-            {"approval_id": approval_id, "erp_result": None},
-            {"$set": {"erp_result": erp_result}},
+            {"approval_id": approval_id, "biz_result": None},
+            {"$set": {"biz_result": biz_result}},
         )
         return self.get(approval_id)
 
@@ -401,7 +401,7 @@ def pop_pending_by_call(tool_call_id: str | None) -> dict | None:
 
 
 def record_decision(pending: dict, *, decision: str, edit_diff: dict | None, approver_user_id: str) -> dict:
-    """落一条字段齐全的审批记录。erp_result 在工具返回后由 attach_erp_result 补上。"""
+    """落一条字段齐全的审批记录。biz_result 在工具返回后由 attach_biz_result 补上。"""
     now = datetime.now().isoformat()
     doc = {
         "approval_id": pending["approval_id"],
@@ -418,7 +418,7 @@ def record_decision(pending: dict, *, decision: str, edit_diff: dict | None, app
         "edit_diff": edit_diff,
         "requested_at": pending.get("requested_at") or now,
         "decided_at": now,
-        "erp_result": None,
+        "biz_result": None,
         "identity_note": IDENTITY_NOTE,
     }
     missing = [field for field in APPROVAL_FIELDS if field not in doc]
@@ -427,12 +427,12 @@ def record_decision(pending: dict, *, decision: str, edit_diff: dict | None, app
     return get_approval_store().record(doc)
 
 
-def attach_erp_result(approval_id: str, erp_result: Any) -> dict | None:
+def attach_biz_result(approval_id: str, biz_result: Any) -> dict | None:
     if not approval_id:
         return None
-    if isinstance(erp_result, str):
-        erp_result = strip_reviewer_notice(erp_result)
-    return get_approval_store().attach_result(approval_id, erp_result)
+    if isinstance(biz_result, str):
+        biz_result = strip_reviewer_notice(biz_result)
+    return get_approval_store().attach_result(approval_id, biz_result)
 
 
 def write_authorization(approval_id: str, tool_name: str) -> str | None:
@@ -683,7 +683,7 @@ class BizHttpClient:
 
 
 # 全局单例
-erp_client = BizHttpClient()
+biz_client = BizHttpClient()
 ```
 
 ---
@@ -814,7 +814,7 @@ from .persistence import (
 mcp_logger = logging.getLogger("mcp")
 
 
-_approval_id: contextvars.ContextVar[str] = contextvars.ContextVar("erp_approval_id", default="")
+_approval_id: contextvars.ContextVar[str] = contextvars.ContextVar("biz_approval_id", default="")
 
 
 def bind_approval_id(approval_id: str):
@@ -1006,7 +1006,7 @@ part_query / part_search / part_by_supplier / part_page
 """
 import json
 from fastmcp import FastMCP
-from ..http_base import erp_client
+from ..http_base import biz_client
 from ..idempotency import run_idempotent
 
 
@@ -1023,7 +1023,7 @@ def register_parts_tools(mcp: FastMCP):
         Returns:
             零部件详细信息JSON，包含 partCode, name, model, specification, unit, purchasePrice, suggestedRetailPrice, stockWarningValue, supplierId, category, description
         """
-        result = await erp_client.get(f"/api/parts/get/{id}")
+        result = await biz_client.get(f"/api/parts/get/{id}")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -1036,7 +1036,7 @@ def register_parts_tools(mcp: FastMCP):
         Returns:
             匹配的零部件列表JSON
         """
-        result = await erp_client.get("/api/parts/search", params={"name": name})
+        result = await biz_client.get("/api/parts/search", params={"name": name})
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -1049,7 +1049,7 @@ def register_parts_tools(mcp: FastMCP):
         Returns:
             该供应商提供的零部件列表JSON
         """
-        result = await erp_client.get(f"/api/parts/supplier/{supplier_id}")
+        result = await biz_client.get(f"/api/parts/supplier/{supplier_id}")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -1079,7 +1079,7 @@ def register_parts_tools(mcp: FastMCP):
             "category": category,
             "supplierId": supplier_id,
         }
-        result = await erp_client.get("/api/parts/page", params=params)
+        result = await biz_client.get("/api/parts/page", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     mcp.tool()(part_create)
@@ -1134,7 +1134,7 @@ async def part_create(
     data = {k: v for k, v in data.items() if v is not None}
 
     async def operation() -> str:
-        result = await erp_client.post("/api/parts/create", json_data=data)
+        result = await biz_client.post("/api/parts/create", json_data=data)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "part_create", data, operation)
@@ -1153,7 +1153,7 @@ supplier_query / supplier_page / supplier_get
 """
 import json
 from fastmcp import FastMCP
-from ..http_base import erp_client
+from ..http_base import biz_client
 from ..idempotency import run_idempotent
 
 
@@ -1170,7 +1170,7 @@ def register_supplier_tools(mcp: FastMCP):
         Returns:
             匹配的供应商列表JSON
         """
-        result = await erp_client.get("/api/suppliers/search", params={"name": name})
+        result = await biz_client.get("/api/suppliers/search", params={"name": name})
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -1200,7 +1200,7 @@ def register_supplier_tools(mcp: FastMCP):
             "status": status,
             "creditRating": credit_rating,
         }
-        result = await erp_client.get("/api/suppliers/page", params=params)
+        result = await biz_client.get("/api/suppliers/page", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -1213,7 +1213,7 @@ def register_supplier_tools(mcp: FastMCP):
         Returns:
             供应商详细信息JSON，包含 supplierCode, name, contactPerson, phone, email, address, creditRating, status
         """
-        result = await erp_client.get(f"/api/suppliers/get/{id}")
+        result = await biz_client.get(f"/api/suppliers/get/{id}")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     mcp.tool()(supplier_create)
@@ -1260,7 +1260,7 @@ async def supplier_create(
     data = {k: v for k, v in data.items() if v is not None}
 
     async def operation() -> str:
-        result = await erp_client.post("/api/suppliers/create", json_data=data)
+        result = await biz_client.post("/api/suppliers/create", json_data=data)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "supplier_create", data, operation)
@@ -1279,7 +1279,7 @@ async def supplier_update_status(id: int, status: int, approval_id: str = "") ->
     """
 
     async def operation() -> str:
-        result = await erp_client.patch(
+        result = await biz_client.patch(
             f"/api/suppliers/update-status/{id}", params={"status": status}
         )
         return json.dumps(result, ensure_ascii=False, indent=2)
@@ -1300,7 +1300,7 @@ inventory_warning / inventory_page / inventory_check / inventory_inbound / inven
 """
 import json
 from fastmcp import FastMCP
-from ..http_base import erp_client
+from ..http_base import biz_client
 from ..idempotency import run_idempotent
 
 
@@ -1314,7 +1314,7 @@ def register_inventory_tools(mcp: FastMCP):
         Returns:
             库存预警列表JSON，每条包含库存信息和零部件详情（名称、编码、分类等）
         """
-        result = await erp_client.get("/api/inventory/warning")
+        result = await biz_client.get("/api/inventory/warning")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -1341,7 +1341,7 @@ def register_inventory_tools(mcp: FastMCP):
             "partName": part_name,
             "warehouseLocation": warehouse_location,
         }
-        result = await erp_client.get("/api/inventory/page", params=params)
+        result = await biz_client.get("/api/inventory/page", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -1351,7 +1351,7 @@ def register_inventory_tools(mcp: FastMCP):
         Returns:
             库存盘点统计JSON，包含总SKU数、预警数量、总库存价值等
         """
-        result = await erp_client.get("/api/inventory/check")
+        result = await biz_client.get("/api/inventory/check")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     mcp.tool()(inventory_inbound)
@@ -1367,7 +1367,7 @@ def register_inventory_tools(mcp: FastMCP):
         Returns:
             库存详情JSON
         """
-        result = await erp_client.get(f"/api/inventory/get/{id}")
+        result = await biz_client.get(f"/api/inventory/get/{id}")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
 
@@ -1395,7 +1395,7 @@ async def inventory_inbound(
     }
 
     async def operation() -> str:
-        result = await erp_client.post("/api/inventory/inbound", params=params)
+        result = await biz_client.post("/api/inventory/inbound", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "inventory_inbound", params, operation)
@@ -1415,7 +1415,7 @@ async def inventory_outbound(part_id: int, quantity: int, approval_id: str = "")
     params = {"partId": part_id, "quantity": quantity}
 
     async def operation() -> str:
-        result = await erp_client.post("/api/inventory/outbound", params=params)
+        result = await biz_client.post("/api/inventory/outbound", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "inventory_outbound", params, operation)
@@ -1435,7 +1435,7 @@ order_create / order_update / order_page / order_get / order_search_details / or
 import json
 from typing import Optional
 from fastmcp import FastMCP
-from ..http_base import erp_client
+from ..http_base import biz_client
 from ..idempotency import run_idempotent
 from ..order_validation import validate_order_write
 
@@ -1487,7 +1487,7 @@ async def order_create(order_data: str, approval_id: str = "") -> str:
         return _json_error(invalid)
 
     async def operation() -> str:
-        result = await erp_client.post("/api/orders/create", json_data=data)
+        result = await biz_client.post("/api/orders/create", json_data=data)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "order_create", data, operation)
@@ -1512,7 +1512,7 @@ async def order_update(id: int, order_data: str, approval_id: str = "") -> str:
         return _json_error(invalid)
 
     async def operation() -> str:
-        result = await erp_client.put(f"/api/orders/update/{id}", json_data=data)
+        result = await biz_client.put(f"/api/orders/update/{id}", json_data=data)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "order_update", {"id": id, "order": data}, operation)
@@ -1554,7 +1554,7 @@ def register_order_tools(mcp: FastMCP):
             "startDate": start_date,
             "endDate": end_date,
         }
-        result = await erp_client.get("/api/orders/page", params=params)
+        result = await biz_client.get("/api/orders/page", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -1567,7 +1567,7 @@ def register_order_tools(mcp: FastMCP):
         Returns:
             订单详细信息JSON，包含 orderNumber, totalAmount, status, orderTime, orderDetail[]
         """
-        result = await erp_client.get(f"/api/orders/get/{id}")
+        result = await biz_client.get(f"/api/orders/get/{id}")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -1591,7 +1591,7 @@ def register_order_tools(mcp: FastMCP):
             "startDate": start_date,
             "endDate": end_date,
         }
-        result = await erp_client.get("/api/orders/search-details", params=params)
+        result = await biz_client.get("/api/orders/search-details", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -1612,7 +1612,7 @@ def register_order_tools(mcp: FastMCP):
             "startDate": start_date,
             "endDate": end_date,
         }
-        result = await erp_client.get("/api/orders/statistics", params=params)
+        result = await biz_client.get("/api/orders/statistics", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     mcp.tool()(order_update_status)
@@ -1631,7 +1631,7 @@ async def order_update_status(id: int, status: int, approval_id: str = "") -> st
     """
 
     async def operation() -> str:
-        result = await erp_client.patch(
+        result = await biz_client.patch(
             f"/api/orders/update-status/{id}", params={"status": status}
         )
         return json.dumps(result, ensure_ascii=False, indent=2)

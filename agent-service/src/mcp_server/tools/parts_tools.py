@@ -4,7 +4,7 @@ part_query / part_search / part_by_supplier / part_page
 """
 import json
 from fastmcp import FastMCP
-from ..http_base import erp_client
+from ..http_base import biz_client
 from ..idempotency import run_idempotent
 
 
@@ -21,7 +21,7 @@ def register_parts_tools(mcp: FastMCP):
         Returns:
             零部件详细信息JSON，包含 partCode, name, model, specification, unit, purchasePrice, suggestedRetailPrice, stockWarningValue, supplierId, category, description
         """
-        result = await erp_client.get(f"/api/parts/get/{id}")
+        result = await biz_client.get(f"/api/parts/get/{id}")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -34,7 +34,7 @@ def register_parts_tools(mcp: FastMCP):
         Returns:
             匹配的零部件列表JSON
         """
-        result = await erp_client.get("/api/parts/search", params={"name": name})
+        result = await biz_client.get("/api/parts/search", params={"name": name})
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -47,7 +47,7 @@ def register_parts_tools(mcp: FastMCP):
         Returns:
             该供应商提供的零部件列表JSON
         """
-        result = await erp_client.get(f"/api/parts/supplier/{supplier_id}")
+        result = await biz_client.get(f"/api/parts/supplier/{supplier_id}")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -77,7 +77,7 @@ def register_parts_tools(mcp: FastMCP):
             "category": category,
             "supplierId": supplier_id,
         }
-        result = await erp_client.get("/api/parts/page", params=params)
+        result = await biz_client.get("/api/parts/page", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     mcp.tool()(part_create)
@@ -132,7 +132,7 @@ async def part_create(
     data = {k: v for k, v in data.items() if v is not None}
 
     async def operation() -> str:
-        result = await erp_client.post("/api/parts/create", json_data=data)
+        result = await biz_client.post("/api/parts/create", json_data=data)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "part_create", data, operation)

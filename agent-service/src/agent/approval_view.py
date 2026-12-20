@@ -114,7 +114,7 @@ def _action_view(name: str, args: dict, allowed: list[str] | None = None) -> dic
         "lines": lines,
         "fields": [item for item in fields if item["value"]],
         "allowed_decisions": decisions,
-        "writes_erp": True,
+        "writes_biz": True,
         "args": args,
     }
 
@@ -131,7 +131,7 @@ def business_view_from_actions(action_requests: list, review_configs: list | Non
         name = str(action.get("name") or "")
         args = action.get("args") if isinstance(action.get("args"), dict) else {}
         actions.append(_action_view(name, args, allowed_by_name.get(name)))
-    return {"writes_erp": True, "hint": "该操作将写入业务系统", "actions": actions}
+    return {"writes_biz": True, "hint": "该操作将写入业务系统", "actions": actions}
 
 
 def build_sse_interrupt(interrupt_value: dict) -> dict:
@@ -150,12 +150,12 @@ def build_sse_interrupt(interrupt_value: dict) -> dict:
             "risk_label": first.get("risk_label", ""),
             "allowed_decisions": first.get("allowed_decisions", []),
             "business_view": view,
-            "writes_erp": True,
+            "writes_biz": True,
         }
     tool_args = interrupt_value.get("tool_args", interrupt_value)
     args = tool_args if isinstance(tool_args, dict) else {}
     name = str(interrupt_value.get("tool_name") or args.get("name") or "")
-    view = {"writes_erp": True, "hint": "该操作将写入业务系统", "actions": [_action_view(name, args)] if name or args else []}
+    view = {"writes_biz": True, "hint": "该操作将写入业务系统", "actions": [_action_view(name, args)] if name or args else []}
     first = view["actions"][0] if view["actions"] else {}
     return {
         "interrupt_type": "hitl_approval",
@@ -167,5 +167,5 @@ def build_sse_interrupt(interrupt_value: dict) -> dict:
         "risk_label": first.get("risk_label", ""),
         "allowed_decisions": first.get("allowed_decisions", []),
         "business_view": view,
-        "writes_erp": True,
+        "writes_biz": True,
     }

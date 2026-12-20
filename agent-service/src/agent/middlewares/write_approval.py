@@ -20,7 +20,7 @@ from langgraph.config import get_config
 from ..approval_store import (
     UNAUTHENTICATED,
     args_hash,
-    attach_erp_result,
+    attach_biz_result,
     build_edit_diff,
     canonical_snapshot,
     get_approval_store,
@@ -152,7 +152,7 @@ class WriteApprovalMiddleware(AgentMiddleware):
         finally:
             reset_approval_id(token)
         if name in WRITE_TOOLS and approval_id:
-            attach_erp_result(approval_id, _message_text(result))
+            attach_biz_result(approval_id, _message_text(result))
         return result
 
 
@@ -198,7 +198,7 @@ def _guard_tool(request, handler):
     finally:
         reset_approval_id(token)
     if name in WRITE_TOOLS and approval_id:
-        attach_erp_result(approval_id, _message_text(result))
+        attach_biz_result(approval_id, _message_text(result))
     return result
 
 

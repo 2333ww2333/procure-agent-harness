@@ -580,7 +580,7 @@ async def load_mcp_tools(force_refresh: bool = False) -> List[BaseTool]:
         try:
             client = MultiServerMCPClient(
                 {
-                    "erp": {
+                    "biz": {
                         "url": MCP_SSE_URL,
                         "transport": "sse",
                     }

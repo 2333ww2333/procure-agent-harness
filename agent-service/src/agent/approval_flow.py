@@ -23,7 +23,7 @@ def is_graph_interrupted(state) -> bool:
 
 
 def replay_message(record: dict) -> str:
-    result = record.get("erp_result")
+    result = record.get("biz_result")
     if record.get("decision") == "reject":
         return "该审批已拒绝，未写入业务系统。重复恢复不会再次执行。"
     body = result if isinstance(result, str) else ""
@@ -53,7 +53,7 @@ async def prepare_resume(agent, config: dict, resume_value: dict, thread_id: str
             "kind": "replay",
             "approval_id": record.get("approval_id"),
             "tool_name": record.get("tool_name"),
-            "erp_result": record.get("erp_result"),
+            "biz_result": record.get("biz_result"),
             "message": replay_message(record),
             "record": record,
         }

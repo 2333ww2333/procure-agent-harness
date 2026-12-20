@@ -98,8 +98,8 @@ export interface InterruptData {
   risk_label?: string;
   allowed_decisions?: string[];
   business_view?: {
-    writesErp?: boolean;
-    writes_erp?: boolean;
+    writesBiz?: boolean;
+    writes_biz?: boolean;
     hint?: string;
     actions: Array<{
       toolName?: string;
@@ -120,7 +120,7 @@ export interface InterruptData {
       args?: Record<string, unknown>;
     }>;
   };
-  writes_erp?: boolean;
+  writes_biz?: boolean;
 }
 
 // ===== 消息类型 =====

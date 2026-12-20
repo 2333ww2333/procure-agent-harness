@@ -10,7 +10,7 @@ import time
 from contextvars import ContextVar
 from langchain_core.callbacks import BaseCallbackHandler
 
-_current = ContextVar('erp_trace', default=None)
+_current = ContextVar('biz_trace', default=None)
 _client = None
 _client_lock = threading.Lock()
 
@@ -58,7 +58,7 @@ class Trace:
             try:
                 identity={'user_id':pseudonym(user),'session_id':pseudonym(thread)}
                 with _propagate_attributes(identity):
-                    self.root = self.client.start_observation(name='erp.request', as_type='span')
+                    self.root = self.client.start_observation(name='biz.request', as_type='span')
                 self.root.update(metadata={**identity,'resume': bool(resume), 'content_policy': 'metadata_only'})
             except Exception: self.root = None
         self.callback = MetadataCallback(self)

@@ -33,7 +33,7 @@ APPROVAL_FIELDS = (
     "edit_diff",
     "requested_at",
     "decided_at",
-    "erp_result",
+    "biz_result",
     "identity_note",
 )
 
@@ -85,13 +85,13 @@ def build_edit_diff(before: dict, after: dict) -> dict:
 def is_terminal(record: dict) -> bool:
     if record.get("decision") == "reject":
         return True
-    return record.get("erp_result") is not None
+    return record.get("biz_result") is not None
 
 
 class ApprovalStore(Protocol):
     def record(self, doc: dict) -> dict: ...
 
-    def attach_result(self, approval_id: str, erp_result: Any) -> dict | None: ...
+    def attach_result(self, approval_id: str, biz_result: Any) -> dict | None: ...
 
     def get(self, approval_id: str) -> dict | None: ...
 
@@ -110,10 +110,10 @@ class MemoryApprovalStore:
         self.records.append(stored)
         return dict(stored)
 
-    def attach_result(self, approval_id: str, erp_result: Any) -> dict | None:
+    def attach_result(self, approval_id: str, biz_result: Any) -> dict | None:
         for record in self.records:
-            if record.get("approval_id") == approval_id and record.get("erp_result") is None:
-                record["erp_result"] = erp_result
+            if record.get("approval_id") == approval_id and record.get("biz_result") is None:
+                record["biz_result"] = biz_result
                 return dict(record)
         return None
 
@@ -153,10 +153,10 @@ class MongoApprovalStore:
             raise
         return dict(doc)
 
-    def attach_result(self, approval_id: str, erp_result: Any) -> dict | None:
+    def attach_result(self, approval_id: str, biz_result: Any) -> dict | None:
         self._col.update_one(
-            {"approval_id": approval_id, "erp_result": None},
-            {"$set": {"erp_result": erp_result}},
+            {"approval_id": approval_id, "biz_result": None},
+            {"$set": {"biz_result": biz_result}},
         )
         return self.get(approval_id)
 
@@ -270,7 +270,7 @@ def pop_pending_by_call(tool_call_id: str | None) -> dict | None:
 
 
 def record_decision(pending: dict, *, decision: str, edit_diff: dict | None, approver_user_id: str) -> dict:
-    """落一条字段齐全的审批记录。erp_result 在工具返回后由 attach_erp_result 补上。"""
+    """落一条字段齐全的审批记录。biz_result 在工具返回后由 attach_biz_result 补上。"""
     now = datetime.now().isoformat()
     doc = {
         "approval_id": pending["approval_id"],
@@ -287,7 +287,7 @@ def record_decision(pending: dict, *, decision: str, edit_diff: dict | None, app
         "edit_diff": edit_diff,
         "requested_at": pending.get("requested_at") or now,
         "decided_at": now,
-        "erp_result": None,
+        "biz_result": None,
         "identity_note": IDENTITY_NOTE,
     }
     missing = [field for field in APPROVAL_FIELDS if field not in doc]
@@ -296,12 +296,12 @@ def record_decision(pending: dict, *, decision: str, edit_diff: dict | None, app
     return get_approval_store().record(doc)
 
 
-def attach_erp_result(approval_id: str, erp_result: Any) -> dict | None:
+def attach_biz_result(approval_id: str, biz_result: Any) -> dict | None:
     if not approval_id:
         return None
-    if isinstance(erp_result, str):
-        erp_result = strip_reviewer_notice(erp_result)
-    return get_approval_store().attach_result(approval_id, erp_result)
+    if isinstance(biz_result, str):
+        biz_result = strip_reviewer_notice(biz_result)
+    return get_approval_store().attach_result(approval_id, biz_result)
 
 
 def write_authorization(approval_id: str, tool_name: str) -> str | None:

@@ -4,7 +4,7 @@ inventory_warning / inventory_page / inventory_check / inventory_inbound / inven
 """
 import json
 from fastmcp import FastMCP
-from ..http_base import erp_client
+from ..http_base import biz_client
 from ..idempotency import run_idempotent
 
 
@@ -18,7 +18,7 @@ def register_inventory_tools(mcp: FastMCP):
         Returns:
             库存预警列表JSON，每条包含库存信息和零部件详情（名称、编码、分类等）
         """
-        result = await erp_client.get("/api/inventory/warning")
+        result = await biz_client.get("/api/inventory/warning")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -45,7 +45,7 @@ def register_inventory_tools(mcp: FastMCP):
             "partName": part_name,
             "warehouseLocation": warehouse_location,
         }
-        result = await erp_client.get("/api/inventory/page", params=params)
+        result = await biz_client.get("/api/inventory/page", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -55,7 +55,7 @@ def register_inventory_tools(mcp: FastMCP):
         Returns:
             库存盘点统计JSON，包含总SKU数、预警数量、总库存价值等
         """
-        result = await erp_client.get("/api/inventory/check")
+        result = await biz_client.get("/api/inventory/check")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     mcp.tool()(inventory_inbound)
@@ -71,7 +71,7 @@ def register_inventory_tools(mcp: FastMCP):
         Returns:
             库存详情JSON
         """
-        result = await erp_client.get(f"/api/inventory/get/{id}")
+        result = await biz_client.get(f"/api/inventory/get/{id}")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
 
@@ -99,7 +99,7 @@ async def inventory_inbound(
     }
 
     async def operation() -> str:
-        result = await erp_client.post("/api/inventory/inbound", params=params)
+        result = await biz_client.post("/api/inventory/inbound", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "inventory_inbound", params, operation)
@@ -119,7 +119,7 @@ async def inventory_outbound(part_id: int, quantity: int, approval_id: str = "")
     params = {"partId": part_id, "quantity": quantity}
 
     async def operation() -> str:
-        result = await erp_client.post("/api/inventory/outbound", params=params)
+        result = await biz_client.post("/api/inventory/outbound", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "inventory_outbound", params, operation)

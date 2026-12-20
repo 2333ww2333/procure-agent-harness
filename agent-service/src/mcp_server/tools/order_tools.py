@@ -5,7 +5,7 @@ order_create / order_update / order_page / order_get / order_search_details / or
 import json
 from typing import Optional
 from fastmcp import FastMCP
-from ..http_base import erp_client
+from ..http_base import biz_client
 from ..idempotency import run_idempotent
 from ..order_validation import validate_order_write
 
@@ -57,7 +57,7 @@ async def order_create(order_data: str, approval_id: str = "") -> str:
         return _json_error(invalid)
 
     async def operation() -> str:
-        result = await erp_client.post("/api/orders/create", json_data=data)
+        result = await biz_client.post("/api/orders/create", json_data=data)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "order_create", data, operation)
@@ -82,7 +82,7 @@ async def order_update(id: int, order_data: str, approval_id: str = "") -> str:
         return _json_error(invalid)
 
     async def operation() -> str:
-        result = await erp_client.put(f"/api/orders/update/{id}", json_data=data)
+        result = await biz_client.put(f"/api/orders/update/{id}", json_data=data)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     return await run_idempotent(approval_id, "order_update", {"id": id, "order": data}, operation)
@@ -124,7 +124,7 @@ def register_order_tools(mcp: FastMCP):
             "startDate": start_date,
             "endDate": end_date,
         }
-        result = await erp_client.get("/api/orders/page", params=params)
+        result = await biz_client.get("/api/orders/page", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -137,7 +137,7 @@ def register_order_tools(mcp: FastMCP):
         Returns:
             订单详细信息JSON，包含 orderNumber, totalAmount, status, orderTime, orderDetail[]
         """
-        result = await erp_client.get(f"/api/orders/get/{id}")
+        result = await biz_client.get(f"/api/orders/get/{id}")
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -161,7 +161,7 @@ def register_order_tools(mcp: FastMCP):
             "startDate": start_date,
             "endDate": end_date,
         }
-        result = await erp_client.get("/api/orders/search-details", params=params)
+        result = await biz_client.get("/api/orders/search-details", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     @mcp.tool()
@@ -182,7 +182,7 @@ def register_order_tools(mcp: FastMCP):
             "startDate": start_date,
             "endDate": end_date,
         }
-        result = await erp_client.get("/api/orders/statistics", params=params)
+        result = await biz_client.get("/api/orders/statistics", params=params)
         return json.dumps(result, ensure_ascii=False, indent=2)
 
     mcp.tool()(order_update_status)
@@ -201,7 +201,7 @@ async def order_update_status(id: int, status: int, approval_id: str = "") -> st
     """
 
     async def operation() -> str:
-        result = await erp_client.patch(
+        result = await biz_client.patch(
             f"/api/orders/update-status/{id}", params={"status": status}
         )
         return json.dumps(result, ensure_ascii=False, indent=2)

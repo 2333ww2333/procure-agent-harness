@@ -21,7 +21,7 @@ from .persistence import (
 mcp_logger = logging.getLogger("mcp")
 
 
-_approval_id: contextvars.ContextVar[str] = contextvars.ContextVar("erp_approval_id", default="")
+_approval_id: contextvars.ContextVar[str] = contextvars.ContextVar("biz_approval_id", default="")
 
 
 def bind_approval_id(approval_id: str):

@@ -18,6 +18,16 @@ Next.js 16 前端 · FastAPI 后端 · MCP 工具网关 · HITL 人工审批 · 
 
 ---
 
+## 界面预览
+
+<div align="center">
+<img src="assets/展示.png" alt="智能采购助手主界面" width="880"/>
+<br/>
+<sub>SSE 流式对话与工具调用卡片（左侧会话/知识库），右侧为 Harness 四阶段工作流详情：阶段流转、评审器逐轮打分与修订、写操作审批中断与沙箱文件写入的安全校验记录</sub>
+</div>
+
+---
+
 ## 功能特性
 
 | 能力 | 说明 |
@@ -135,7 +145,7 @@ uv run python scripts/verify_tools.py # MCP 工具加载数量: 23
 | `BIZ_BASE_URL` | `http://localhost:8081` | 业务系统地址（接真实系统只需改这一项） |
 | `MCP_SERVER_URL` | `http://localhost:9000` | MCP 网关地址（自动拼 `/sse`） |
 | `SANDBOX_BACKEND` | `state` | 沙箱模式：`state` 内存 / `docker` 真容器 |
-| `SANDBOX_IMAGE` | `erp-sandbox:latest` | docker 模式专用镜像（预装 matplotlib/numpy） |
+| `SANDBOX_IMAGE` | `procure-sandbox:latest` | docker 模式专用镜像（预装 matplotlib/numpy） |
 
 完整配置与逐项注释见 `agent-service/.env.example`。
 
@@ -180,7 +190,7 @@ procure-agent-harness/
 - **密钥安全**：`.env` 不提交 Git，只提交 `.env.example`（key 留空）。
 - **沙箱模式**：开发期 `SANDBOX_BACKEND=state` 为内存执行，无隔离；上线必须切 `docker` 模式。
 - **沙箱专用镜像**：docker 模式下生成 PNG 图表需先构建预装 matplotlib/numpy 的镜像（沙箱容器无外网）：
- `docker build -t erp-sandbox:latest -f deploy/sandbox.Dockerfile deploy`，然后 `.env` 设 `SANDBOX_IMAGE=erp-sandbox:latest`。未构建时自动回退基础镜像，仅图表工具不可用。
+ `docker build -t procure-sandbox:latest -f deploy/sandbox.Dockerfile deploy`，然后 `.env` 设 `SANDBOX_IMAGE=procure-sandbox:latest`。未构建时自动回退基础镜像，仅图表工具不可用。
 - **RAG 向量模型**：首次联网自动下载 `BAAI/bge-small-zh-v1.5`（90MB，存 `agent-service/data/rag_cache`）；国内直连 HF 超时时设 `HF_ENDPOINT=https://hf-mirror.com`。未下载时检索自动降级纯 BM25，功能不受影响。
 - **审批交互**：下单时若模型未生成订单号，会先弹"补充订单信息"卡——粘贴含 `orderNumber` 与 `orderDetail` 的 JSON 即可继续（见文档 17 章第 5 节）。
 - **系统代理**：若系统代理（Clash 等）不稳定，DeepSeek 调用可能间歇 502。`start_all.ps1` 已自动清除代理变量；手动启动遇 502 可先 `$env:HTTP_PROXY=''` 再起服务。

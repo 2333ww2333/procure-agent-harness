@@ -5,9 +5,9 @@
 # 要让 generate_chart 产出 PNG，必须把依赖打进镜像。
 #
 # 构建（在 agent-service 目录执行）：
-#   docker build -t erp-sandbox:latest -f deploy/sandbox.Dockerfile deploy
+#   docker build -t procure-sandbox:latest -f deploy/sandbox.Dockerfile deploy
 #
-# 启用：.env 里设置 SANDBOX_IMAGE=erp-sandbox:latest，重启 web_main。
+# 启用：.env 里设置 SANDBOX_IMAGE=procure-sandbox:latest，重启 web_main。
 # 未构建该镜像时系统照常启动（自动回退 python:3.11-slim），只是图表工具不可用。
 
 FROM python:3.11-slim

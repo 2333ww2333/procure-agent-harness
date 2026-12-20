@@ -1416,7 +1416,7 @@ def _build_html_table(headers: list, rows: list) -> str:
 
 工作原理：
 1. 通过 sandbox_holder 获取**当前会话绑定的沙箱**（严禁按容器名猜测：
-   暖池里同时存在多个 erp-sandbox-* 容器，按名字找会连到别人的容器，
+   暖池里同时存在多个 procure-sandbox-* 容器，按名字找会连到别人的容器，
    表现为"文件明明生成了却下载不到"）
 2. 使用 read_file_bytes 读取容器内文件（base64 传输，支持二进制）
 3. 解码并写入宿主机 download 目录

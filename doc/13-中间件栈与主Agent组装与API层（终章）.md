@@ -1589,7 +1589,7 @@ from langgraph.config import get_config
 from ..approval_store import (
     UNAUTHENTICATED,
     args_hash,
-    attach_erp_result,
+    attach_biz_result,
     build_edit_diff,
     canonical_snapshot,
     get_approval_store,
@@ -1721,7 +1721,7 @@ class WriteApprovalMiddleware(AgentMiddleware):
         finally:
             reset_approval_id(token)
         if name in WRITE_TOOLS and approval_id:
-            attach_erp_result(approval_id, _message_text(result))
+            attach_biz_result(approval_id, _message_text(result))
         return result
 
 
@@ -1767,7 +1767,7 @@ def _guard_tool(request, handler):
     finally:
         reset_approval_id(token)
     if name in WRITE_TOOLS and approval_id:
-        attach_erp_result(approval_id, _message_text(result))
+        attach_biz_result(approval_id, _message_text(result))
     return result
 
 
@@ -2644,7 +2644,7 @@ def _upload_project_to_sandbox(sandbox) -> bool:
 
         # 仅使用 BaseSandbox 的公开协议上传；这样 SandboxBackendProxy 热替换
         # 底层容器后，项目上传仍能工作，且不会依赖 Docker 私有 _container。
-        archive_path = "/tmp/erp-agent-project.tar.gz"
+        archive_path = "/tmp/biz-agent-project.tar.gz"
         responses = sandbox.upload_files([(archive_path, data)])
         errors = [getattr(item, "error", None) for item in responses]
         if not responses or any(errors):

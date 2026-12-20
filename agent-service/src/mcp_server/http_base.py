@@ -214,4 +214,4 @@ class BizHttpClient:
 
 
 # 全局单例
-erp_client = BizHttpClient()
+biz_client = BizHttpClient()

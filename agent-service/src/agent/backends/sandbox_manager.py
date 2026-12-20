@@ -188,10 +188,10 @@ class SandboxManager:
     def _create_warm_container(self) -> SandboxEntry:
         """创建一个预热容器"""
         # 生成唯一容器名
-        name = f"erp-sandbox-warm-{uuid.uuid4().hex[:12]}"
+        name = f"procure-sandbox-warm-{uuid.uuid4().hex[:12]}"
 
         # 镜像由 SANDBOX_IMAGE 决定（默认 python:3.11-slim；docker 模式下生成
-        # PNG 图表请用预装 matplotlib/numpy 的专用镜像 erp-sandbox:latest，
+        # PNG 图表请用预装 matplotlib/numpy 的专用镜像 procure-sandbox:latest，
         # 构建方法见 deploy/sandbox.Dockerfile 与 01 章——沙箱无外网，依赖
         # 必须在镜像里就位，运行期装不了）。
         config = SandboxConfig(name=name, runtimes=[])
@@ -290,7 +290,7 @@ class SandboxManager:
                 return current.sandbox
 
         safe_user_id = "".join(c if c.isalnum() else "_" for c in user_id)
-        name = f"erp-sandbox-{safe_user_id}-{uuid.uuid4().hex[:12]}"
+        name = f"procure-sandbox-{safe_user_id}-{uuid.uuid4().hex[:12]}"
 
         config = SandboxConfig(name=name, runtimes=[])
         sandbox = create_secure_sandbox(config)

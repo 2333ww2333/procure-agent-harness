@@ -29,7 +29,7 @@ export interface ApprovalAction {
 }
 
 export interface BusinessView {
-  writesErp: boolean;
+  writesBiz: boolean;
   hint: string;
   actions: ApprovalAction[];
 }
@@ -163,7 +163,7 @@ export function parseApproval(data: InterruptData): BusinessView {
   const provided = data.business_view;
   if (provided?.actions?.length) {
     return {
-      writesErp: true,
+      writesBiz: true,
       hint: provided.hint || "该操作将写入业务系统",
       actions: provided.actions.map((action) => normalizeAction(action as Record<string, unknown>)),
     };
@@ -177,12 +177,12 @@ export function parseApproval(data: InterruptData): BusinessView {
     const actions = requests
       .filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
       .map((item) => actionFrom(text(item.name), (item.args as Record<string, unknown>) || {}));
-    return { writesErp: true, hint: "该操作将写入业务系统", actions };
+    return { writesBiz: true, hint: "该操作将写入业务系统", actions };
   }
   const args = (data.tool_args && !Array.isArray(data.tool_args) ? data.tool_args : data.order_data) as Record<string, unknown> | undefined;
   const name = data.tool_name || "";
   return {
-    writesErp: true,
+    writesBiz: true,
     hint: "该操作将写入业务系统",
     actions: name || args ? [actionFrom(name, args || {})] : [],
   };
