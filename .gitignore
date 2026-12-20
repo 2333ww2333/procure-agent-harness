@@ -27,6 +27,7 @@ uv.lock.bak
 # 运行产物
 agent-service/logs/
 agent-service/downloads/
+agent-service/src/download/
 agent-service/.run/
 agent-service/sandbox_cache/
 agent-service/_web_log.txt

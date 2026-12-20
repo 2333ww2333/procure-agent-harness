@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛒 Procure Agent Harness
+# Procure Agent Harness
 
 **企业级多 Agent 智能采购助手**
 
@@ -18,39 +18,39 @@ Next.js 16 前端 · FastAPI 后端 · MCP 工具网关 · HITL 人工审批 · 
 
 ---
 
-## ✨ 功能特性
+## 功能特性
 
 | 能力 | 说明 |
 |---|---|
-| 🔄 **四阶段 Harness 状态机** | `planning → executing → reviewing → result`，阶段流转全程可观测，写进图状态而非提示词软约束 |
-| 🛡️ **HITL 写操作审批** | 下单、改库存等写操作先中断等人工批准；幂等键防重复执行，审批记录落审计库 |
-| 🧠 **三层记忆** | HOT（本轮）/ WARM（偏好+摘要，注入提示词）/ COLD（全部历史，按需检索），跨会话记住用户偏好 |
-| 📚 **企业知识库 RAG** | BM25 + 向量双路检索，RRF 排名融合，回答带 `[KB-x]` 引用；本地 ONNX 向量模型免费离线 |
-| 🔌 **MCP 工具网关** | 23 个业务工具统一由 FastMCP 网关提供，主 Agent 不直连数据库 |
-| 👥 **子 Agent 委派** | 分析员 / 下单员两个 YAML 声明式子 Agent，按任务类型自动路由 |
-| 📦 **代码执行沙箱** | `state` 内存模式（开发）/ `docker` 隔离模式（上线，seccomp 加固 + 预热池） |
-| ⚡ **SSE 流式对话** | token / 工具调用 / 阶段 / 审批事件实时推送前端 |
+| **四阶段 Harness 状态机** | `planning → executing → reviewing → result`，阶段流转全程可观测，写进图状态而非提示词软约束 |
+| **HITL 写操作审批** | 下单、改库存等写操作先中断等人工批准；幂等键防重复执行，审批记录落审计库 |
+| **三层记忆** | HOT（本轮）/ WARM（偏好+摘要，注入提示词）/ COLD（全部历史，按需检索），跨会话记住用户偏好 |
+| **企业知识库 RAG** | BM25 + 向量双路检索，RRF 排名融合，回答带 `[KB-x]` 引用；本地 ONNX 向量模型免费离线 |
+| **MCP 工具网关** | 23 个业务工具统一由 FastMCP 网关提供，主 Agent 不直连数据库 |
+| **子 Agent 委派** | 分析员 / 下单员两个 YAML 声明式子 Agent，按任务类型自动路由 |
+| **代码执行沙箱** | `state` 内存模式（开发）/ `docker` 隔离模式（上线，seccomp 加固 + 预热池） |
+| **SSE 流式对话** | token / 工具调用 / 阶段 / 审批事件实时推送前端 |
 
-## 🏗️ 架构总览
+## 架构总览
 
 ```mermaid
 flowchart TB
-    UI["🌐 Next.js 前端 :3000<br/>聊天窗 / 阶段条 / 审批卡片 / 知识库管理"]
-    API["⚡ FastAPI :8000<br/>REST + SSE 接口"]
-    AGENT["🤖 DeepAgents 主 Agent<br/>14 层中间件 + 工具 + 子 Agent"]
-    MCP["🔌 MCP 网关 :9000<br/>23 个业务工具 + 写幂等 + 审批持久化"]
-    BIZ["🏭 模拟业务系统 :8081<br/>零件 / 供应商 / 库存 / 订单"]
-    DB[("🗄️ MongoDB :27017<br/>会话 / 记忆 / 知识库 / 审批审计")]
+ UI["Next.js 前端 :3000<br/>聊天窗 / 阶段条 / 审批卡片 / 知识库管理"]
+ API["FastAPI :8000<br/>REST + SSE 接口"]
+ AGENT["DeepAgents 主 Agent<br/>14 层中间件 + 工具 + 子 Agent"]
+ MCP["MCP 网关 :9000<br/>23 个业务工具 + 写幂等 + 审批持久化"]
+ BIZ["模拟业务系统 :8081<br/>零件 / 供应商 / 库存 / 订单"]
+ DB[(" MongoDB :27017<br/>会话 / 记忆 / 知识库 / 审批审计")]
 
-    UI -- "HTTP / SSE" --> API
-    API --> AGENT
-    AGENT -- "MCP 协议" --> MCP
-    MCP -- "HTTP" --> BIZ
-    AGENT --> DB
-    API --> DB
+ UI -- "HTTP / SSE" --> API
+ API --> AGENT
+ AGENT -- "MCP 协议" --> MCP
+ MCP -- "HTTP" --> BIZ
+ AGENT --> DB
+ API --> DB
 ```
 
-## 🚀 快速开始
+## 快速开始
 
 ### 前置要求
 
@@ -63,21 +63,21 @@ flowchart TB
 
 ### 三步启动
 
-**1️⃣ 安装依赖**
+**第 1 步：安装依赖**
 
 ```powershell
 cd agent-service
-uv sync              # 后端依赖一次装齐（约 150 个包）
+uv sync # 后端依赖一次装齐（约 150 个包）
 
 cd ..\frontend
-npm install          # 前端依赖
+npm install # 前端依赖
 ```
 
-**2️⃣ 配置环境**
+**第 2 步：配置环境**
 
 复制 `agent-service/.env.example` 为 `agent-service/.env`，填入 `DEEPSEEK_API_KEY`（其余默认即可）。
 
-**3️⃣ 一键启动**
+**第 3 步：一键启动**
 
 ```powershell
 # 在项目根目录执行（MongoDB + 4 个服务，逐个等健康检查通过才起下一个）
@@ -114,18 +114,18 @@ cd frontend && npm run dev
 
 </details>
 
-### ✅ 验证启动成功
+### 验证启动成功
 
 ```powershell
-curl http://localhost:8081/health          # {"code":200,...}
-curl http://localhost:9000/health          # {"status":"ok","service":"mcp"}
-curl http://localhost:8000/health          # components 全 ok（mcp/mongo/sandbox）
-uv run python scripts/verify_tools.py      # MCP 工具加载数量: 23
+curl http://localhost:8081/health # {"code":200,...}
+curl http://localhost:9000/health # {"status":"ok","service":"mcp"}
+curl http://localhost:8000/health # components 全 ok（mcp/mongo/sandbox）
+uv run python scripts/verify_tools.py # MCP 工具加载数量: 23
 ```
 
 打开 http://localhost:3000 发一句 **"查一下零件 5 的库存"**，返回真实数据即全链路通。
 
-## ⚙️ 核心配置
+## 核心配置
 
 | 环境变量 | 默认值 | 说明 |
 |---|---|---|
@@ -139,27 +139,27 @@ uv run python scripts/verify_tools.py      # MCP 工具加载数量: 23
 
 完整配置与逐项注释见 `agent-service/.env.example`。
 
-## 📁 项目结构
+## 项目结构
 
 ```text
 procure-agent-harness/
-├── doc/                 # 开发文档（00~18 共 19 篇）
-├── frontend/            # Next.js 16 前端 :3000
-│   └── src/             #   lib(类型/SSE解析/api) hooks components app
-└── agent-service/       # 后端全部
-    ├── pyproject.toml   #   uv 依赖管理（唯一入口）
-    ├── .env.example     #   环境配置模板（.env 不提交 Git）
-    ├── docker-compose.yml   #   只编排 MongoDB
-    ├── deploy/          #   模拟业务系统 :8081 + 沙箱镜像构建文件
-    ├── scripts/         #   启停与验证脚本（start_all / stop_all / verify_tools）
-    └── src/
-        ├── agent/       #   Agent 核心：中间件/记忆/RAG/工具/沙箱/子Agent
-        ├── api_view/    #   FastAPI :8000（SSE 聊天/历史/知识库）
-        ├── mcp_server/  #   FastMCP :9000 网关
-        └── skills/      #   技能库（渐进式披露）
+├── doc/ # 开发文档（00~18 共 19 篇）
+├── frontend/ # Next.js 16 前端 :3000
+│ └── src/ # lib(类型/SSE解析/api) hooks components app
+└── agent-service/ # 后端全部
+ ├── pyproject.toml # uv 依赖管理（唯一入口）
+ ├── .env.example # 环境配置模板（.env 不提交 Git）
+ ├── docker-compose.yml # 只编排 MongoDB
+ ├── deploy/ # 模拟业务系统 :8081 + 沙箱镜像构建文件
+ ├── scripts/ # 启停与验证脚本（start_all / stop_all / verify_tools）
+ └── src/
+ ├── agent/ # Agent 核心：中间件/记忆/RAG/工具/沙箱/子Agent
+ ├── api_view/ # FastAPI :8000（SSE 聊天/历史/知识库）
+ ├── mcp_server/ # FastMCP :9000 网关
+ └── skills/ # 技能库（渐进式披露）
 ```
 
-## 📚 开发文档
+## 开发文档
 
 完整开发文档在 [`doc/`](doc/)（00~18 共 19 篇，按代码依赖顺序分章，每份代码均可直接取用）：
 
@@ -175,17 +175,17 @@ procure-agent-harness/
 | [17](doc/17-全流程启动手册.md) | 全流程启动手册（一键启停 + 5 条冒烟测试） |
 | [18](doc/18-上线部署与后续迭代.md) | 上线部署与后续迭代 |
 
-## ⚠️ 注意事项
+## 注意事项
 
 - **密钥安全**：`.env` 不提交 Git，只提交 `.env.example`（key 留空）。
 - **沙箱模式**：开发期 `SANDBOX_BACKEND=state` 为内存执行，无隔离；上线必须切 `docker` 模式。
 - **沙箱专用镜像**：docker 模式下生成 PNG 图表需先构建预装 matplotlib/numpy 的镜像（沙箱容器无外网）：
-  `docker build -t erp-sandbox:latest -f deploy/sandbox.Dockerfile deploy`，然后 `.env` 设 `SANDBOX_IMAGE=erp-sandbox:latest`。未构建时自动回退基础镜像，仅图表工具不可用。
+ `docker build -t erp-sandbox:latest -f deploy/sandbox.Dockerfile deploy`，然后 `.env` 设 `SANDBOX_IMAGE=erp-sandbox:latest`。未构建时自动回退基础镜像，仅图表工具不可用。
 - **RAG 向量模型**：首次联网自动下载 `BAAI/bge-small-zh-v1.5`（90MB，存 `agent-service/data/rag_cache`）；国内直连 HF 超时时设 `HF_ENDPOINT=https://hf-mirror.com`。未下载时检索自动降级纯 BM25，功能不受影响。
 - **审批交互**：下单时若模型未生成订单号，会先弹"补充订单信息"卡——粘贴含 `orderNumber` 与 `orderDetail` 的 JSON 即可继续（见文档 17 章第 5 节）。
 - **系统代理**：若系统代理（Clash 等）不稳定，DeepSeek 调用可能间歇 502。`start_all.ps1` 已自动清除代理变量；手动启动遇 502 可先 `$env:HTTP_PROXY=''` 再起服务。
 
-## 🧰 技术栈
+## 技术栈
 
 | 层 | 技术 |
 |---|---|
